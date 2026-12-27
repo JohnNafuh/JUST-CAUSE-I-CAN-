@@ -108,6 +108,36 @@ body {
   font-weight: 700;
 }
 
+/* Question and answer section */
+.qa-progress {
+  font-size: 1.1rem;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.qa h2 {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+}
+
+.qa-options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.qa-options .btn {
+  width: 100%;
+  max-width: 280px;
+}
+
+#qa-result p {
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+}
+
 .hidden {
   display: none;
 }
@@ -152,11 +182,14 @@ body {
     font-size: 1.25rem;
   }
 
+  .qa h2 {
+    font-size: 1.3rem;
+  }
+
   .reveal p {
     font-size: 1.25rem;
   }
 
-  /* Keep all three buttons in one row, smaller */
   .buttons {
     gap: 10px;
     min-height: 52px;

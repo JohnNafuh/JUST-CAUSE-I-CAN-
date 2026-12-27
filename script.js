@@ -1,14 +1,24 @@
 const reveal = document.getElementById("reveal");
 const teasingLine = document.getElementById("teasing-line");
+const quiz = document.getElementById("quiz");
 const yesBtn = document.getElementById("yes-btn");
 const obviouslyBtn = document.getElementById("obviously-btn");
 const noBtn = document.getElementById("no-btn");
 const heartsContainer = document.getElementById("hearts");
 
+const qa = document.getElementById("qa");
+const qaSteps = document.getElementById("qa-steps");
+const qaProgress = document.getElementById("qa-progress");
+const qaQuestion = document.getElementById("qa-question");
+const qaOptions = document.getElementById("qa-options");
+const qaResult = document.getElementById("qa-result");
+const qaResultText = document.getElementById("qa-result-text");
+const restartBtn = document.getElementById("restart-btn");
+
 const MAX_HEARTS = 20;
 const canHover = window.matchMedia("(hover: hover)").matches;
 
-// Everything "No" must never cover
+// Things the "No" button must never cover
 const AVOID_SELECTORS = [
   ".title",
   ".subtitle",
@@ -18,23 +28,30 @@ const AVOID_SELECTORS = [
   "#reveal"
 ];
 
-const yesLines = [
-  "Correct answer. Your taste is finally acceptable 💅",
-  "Good choice. I knew you had standards 🎀",
-  "See, that wasn't so hard. Pink suits you 💖"
-];
-
-const obviouslyLines = [
-  "Obviously. Agnes, you never disappoint ✨",
-  "Confidence level: queen. Keep it up 👑",
-  "Of course it's cute, it's YOUR site 🌸"
+// Edit these questions to suit you both
+const QUESTIONS = [
+  {
+    q: "What's your favorite color?",
+    options: ["Pink 💗", "Lavender 💜", "Cream 🤍", "Something else 🌸"]
+  },
+  {
+    q: "Coffee or tea?",
+    options: ["Coffee ☕", "Tea 🍵", "Both 🫶"]
+  },
+  {
+    q: "What's the perfect weekend?",
+    options: ["Good music 🎶", "Cozy movie night 🍿", "Out with friends 🥂"]
+  }
 ];
 
 const noLines = [
-  "Nice try 😌",
-  "Wrong button, try again 💕",
-  "The site disagrees with you, sorry 🎀"
+  "No worries 💕",
+  "Maybe next time 🎀",
+  "That's alright 🌸"
 ];
+
+let qaIndex = 0;
+const answers = [];
 
 function pickLine(pool) {
   return pool[Math.floor(Math.random() * pool.length)];
@@ -130,14 +147,68 @@ function moveNoButton() {
   noBtn.style.top = bestY + "px";
 }
 
+// Question and answer section
+function renderQuestion() {
+  const item = QUESTIONS[qaIndex];
+  qaProgress.textContent = `Question ${qaIndex + 1} of ${QUESTIONS.length}`;
+  qaQuestion.textContent = item.q;
+  qaOptions.innerHTML = "";
+
+  item.options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = opt;
+    btn.addEventListener("click", () => chooseAnswer(opt));
+    qaOptions.appendChild(btn);
+  });
+}
+
+function chooseAnswer(choice) {
+  answers.push(choice);
+  qaIndex++;
+
+  if (qaIndex < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    finishQA();
+  }
+}
+
+function finishQA() {
+  qaSteps.classList.add("hidden");
+  qaResult.classList.remove("hidden");
+  qaResultText.textContent =
+    "Thank you for answering, Agnes 💖 Your picks: " + answers.join(", ");
+  burstHearts(20);
+}
+
+function startQA() {
+  quiz.classList.add("hidden");
+  reveal.classList.add("hidden");
+  qa.classList.remove("hidden");
+  qaSteps.classList.remove("hidden");
+  qaResult.classList.add("hidden");
+  qaIndex = 0;
+  answers.length = 0;
+  renderQuestion();
+}
+
+restartBtn.addEventListener("click", () => {
+  noBtn.style.position = "";
+  noBtn.style.left = "";
+  noBtn.style.top = "";
+  qa.classList.add("hidden");
+  quiz.classList.remove("hidden");
+});
+
 yesBtn.addEventListener("click", () => {
-  showReveal(pickLine(yesLines));
   burstHearts(30);
+  startQA();
 });
 
 obviouslyBtn.addEventListener("click", () => {
-  showReveal(pickLine(obviouslyLines));
   burstHearts(15);
+  startQA();
 });
 
 // Every hover (desktop) or tap (phone) sends the "No" button somewhere new

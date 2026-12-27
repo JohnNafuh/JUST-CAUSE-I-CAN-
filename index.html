@@ -16,10 +16,10 @@
   <main class="card">
     <section class="hero">
       <h1 class="title">Hey Agnes 💖</h1>
-      <p class="subtitle">You've officially been upgraded.</p>
+      <p class="subtitle">I have a little question for you.</p>
     </section>
 
-    <section class="quiz">
+    <section id="quiz" class="quiz">
       <h2>Is this site cute enough?</h2>
       <div class="buttons">
         <button id="yes-btn" class="btn">Yes</button>
@@ -30,6 +30,19 @@
 
     <section id="reveal" class="reveal hidden">
       <p id="teasing-line"></p>
+    </section>
+
+    <section id="qa" class="qa hidden">
+      <div id="qa-steps">
+        <p id="qa-progress" class="qa-progress"></p>
+        <h2 id="qa-question"></h2>
+        <div id="qa-options" class="qa-options"></div>
+      </div>
+
+      <div id="qa-result" class="reveal hidden">
+        <p id="qa-result-text"></p>
+        <button id="restart-btn" class="btn">Start over</button>
+      </div>
     </section>
   </main>
 
