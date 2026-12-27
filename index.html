@@ -13,37 +13,59 @@
 </head>
 <body>
 
-  <main class="card">
-    <section class="hero">
-      <h1 class="title">Hey Agnes 💖</h1>
-      <p class="subtitle">Does this site look cute enough?</p>
+  <main class="card" id="card">
+
+    <!-- Screen 1: the start -->
+    <section id="quiz" class="screen">
+      <section class="hero">
+        <h1 class="title">Hey Agnes 💖</h1>
+        <p class="subtitle">Does this site look cute enough?</p>
+      </section>
+
+      <section class="quiz">
+        <h2>(try clicking NO)</h2>
+        <div class="buttons">
+          <button id="yes-btn" class="btn">Yes</button>
+          <button id="obviously-btn" class="btn">Obviously</button>
+          <button id="no-btn" class="btn btn-no">No</button>
+        </div>
+      </section>
+
+      <section id="reveal" class="reveal hidden">
+        <p id="teasing-line"></p>
+      </section>
     </section>
 
-    <section id="quiz" class="quiz">
-      <h2>(try clicking NO)</h2>
-      <div class="buttons">
-        <button id="yes-btn" class="btn">Yes</button>
-        <button id="obviously-btn" class="btn">Obviously</button>
-        <button id="no-btn" class="btn btn-no">No</button>
+    <!-- Screen 2: the wheel -->
+    <section id="wheel-screen" class="screen hidden">
+      <h2 class="screen-title">Spin for your prize 🎡</h2>
+
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <div id="wheel" class="wheel"></div>
       </div>
+
+      <button id="spin-btn" class="btn">Spin</button>
+      <p id="wheel-result" class="wheel-result"></p>
+      <button id="letter-btn" class="btn hidden">Open your letter 💌</button>
     </section>
 
-    <section id="reveal" class="reveal hidden">
-      <p id="teasing-line"></p>
-    </section>
+    <!-- Screen 3: the envelope -->
+    <section id="letter-screen" class="screen hidden">
+      <h2 class="screen-title">A little note for you</h2>
 
-    <section id="qa" class="qa hidden">
-      <div id="qa-steps">
-        <p id="qa-progress" class="qa-progress"></p>
-        <h2 id="qa-question"></h2>
-        <div id="qa-options" class="qa-options"></div>
+      <div id="envelope" class="envelope">
+        <div class="flap"></div>
+        <span class="envelope-hint">Tap to open</span>
       </div>
 
-      <div id="qa-result" class="reveal hidden">
-        <p id="qa-result-text"></p>
-        <button id="restart-btn" class="btn">Start over</button>
+      <div id="letter" class="letter hidden">
+        <p id="letter-text"></p>
       </div>
+
+      <button id="restart-btn" class="btn">Start over</button>
     </section>
+
   </main>
 
   <div id="hearts" aria-hidden="true"></div>

@@ -1,18 +1,22 @@
+const card = document.getElementById("card");
+const quiz = document.getElementById("quiz");
 const reveal = document.getElementById("reveal");
 const teasingLine = document.getElementById("teasing-line");
-const quiz = document.getElementById("quiz");
 const yesBtn = document.getElementById("yes-btn");
 const obviouslyBtn = document.getElementById("obviously-btn");
 const noBtn = document.getElementById("no-btn");
 const heartsContainer = document.getElementById("hearts");
 
-const qa = document.getElementById("qa");
-const qaSteps = document.getElementById("qa-steps");
-const qaProgress = document.getElementById("qa-progress");
-const qaQuestion = document.getElementById("qa-question");
-const qaOptions = document.getElementById("qa-options");
-const qaResult = document.getElementById("qa-result");
-const qaResultText = document.getElementById("qa-result-text");
+const wheelScreen = document.getElementById("wheel-screen");
+const wheel = document.getElementById("wheel");
+const spinBtn = document.getElementById("spin-btn");
+const wheelResult = document.getElementById("wheel-result");
+const letterBtn = document.getElementById("letter-btn");
+
+const letterScreen = document.getElementById("letter-screen");
+const envelope = document.getElementById("envelope");
+const letter = document.getElementById("letter");
+const letterText = document.getElementById("letter-text");
 const restartBtn = document.getElementById("restart-btn");
 
 const MAX_HEARTS = 20;
@@ -28,23 +32,20 @@ const AVOID_SELECTORS = [
   "#reveal"
 ];
 
-// Edit these questions to suit you both
-const QUESTIONS = [
-  {
-    q: "What's your favorite color?",
-    options: ["Pink 💗", "Lavender 💜", "Cream 🤍", "Something else 🌸"]
-  },
-  {
-    q: "Coffee or tea?",
-    options: ["Coffee ☕", "Tea 🍵", "Both 🫶"]
-  },
-  {
-    q: "What's the perfect weekend?",
-    options: ["Good music 🎶", "Cozy movie night 🍿", "Out with friends 🥂"]
-  }
+// Wheel prizes (clockwise from the top)
+const PRIZES = [
+  { label: "A compliment 💬", color: "#ff4fa3" },
+  { label: "Coffee on me ☕", color: "#ff2e93" },
+  { label: "A dance 💃", color: "#c084fc" },
+  { label: "Pick the movie 🍿", color: "#f472b6" },
+  { label: "A hug 🤗", color: "#a78bfa" },
+  { label: "Spin again 🔁", color: "#fb7185" }
 ];
 
-// Playful, a little sarcastic, never mean
+// Edit this letter to say what you want
+const LETTER =
+  "Hey Agnes,\n\nI hope you're doing well. I just wanted to say I hope you're happy and that things are going well for you.\n\nTake care 💖";
+
 const noLines = [
   "Nice try. The site is still cute, sorry 🎀",
   "Bold choice🤣",
@@ -52,8 +53,8 @@ const noLines = [
   "Dey play, it is cute😏",
 ];
 
-let qaIndex = 0;
-const answers = [];
+const SEG_ANGLE = 360 / PRIZES.length;
+let currentRot = 0;
 
 function pickLine(pool) {
   return pool[Math.floor(Math.random() * pool.length)];
@@ -80,6 +81,100 @@ function burstHearts(count) {
   }
 }
 
+// Card flips out, swaps screens, then flips back in
+function flipTo(showScreen) {
+  card.classList.add("flip-out");
+  setTimeout(() => {
+    card.classList.remove("flip-out");
+    showScreen();
+    card.classList.add("flip-in");
+    setTimeout(() => card.classList.remove("flip-in"), 500);
+  }, 450);
+}
+
+function showQuiz() {
+  wheelScreen.classList.add("hidden");
+  letterScreen.classList.add("hidden");
+  quiz.classList.remove("hidden");
+}
+
+function showWheel() {
+  quiz.classList.add("hidden");
+  reveal.classList.add("hidden");
+  letterScreen.classList.add("hidden");
+  wheelScreen.classList.remove("hidden");
+  wheelResult.textContent = "";
+  letterBtn.classList.add("hidden");
+  spinBtn.disabled = false;
+}
+
+function showLetterScreen() {
+  wheelScreen.classList.add("hidden");
+  letterScreen.classList.remove("hidden");
+}
+
+// Build the wheel: colored segments plus a label for each
+function buildWheel() {
+  const stops = PRIZES.map((p, i) => {
+    const start = i * SEG_ANGLE;
+    const end = (i + 1) * SEG_ANGLE;
+    return `${p.color} ${start}deg ${end}deg`;
+  });
+  wheel.style.background = `conic-gradient(${stops.join(", ")})`;
+
+  PRIZES.forEach((p, i) => {
+    const label = document.createElement("span");
+    label.className = "wheel-label";
+    label.textContent = p.label;
+    const mid = i * SEG_ANGLE + SEG_ANGLE / 2;
+    label.style.transform = `rotate(${mid}deg) translateY(-85px) translate(-50%, -50%)`;
+    wheel.appendChild(label);
+  });
+}
+
+function spinWheel() {
+  spinBtn.disabled = true;
+  wheelResult.textContent = "";
+  letterBtn.classList.add("hidden");
+
+  currentRot += 360 * 5 + Math.floor(Math.random() * 360);
+  wheel.style.transform = `rotate(${currentRot}deg)`;
+}
+
+// Read which segment ended up under the pointer at the top
+wheel.addEventListener("transitionend", (e) => {
+  if (e.target !== wheel) return;
+
+  const normalized = ((currentRot % 360) + 360) % 360;
+  const index = Math.floor(((360 - normalized) % 360) / SEG_ANGLE);
+  wheelResult.textContent = "You won: " + PRIZES[index].label;
+  spinBtn.disabled = false;
+  letterBtn.classList.remove("hidden");
+});
+
+// Typed letter effect
+function typeLetter(text) {
+  letterText.textContent = "";
+  let i = 0;
+  const timer = setInterval(() => {
+    i++;
+    letterText.textContent = text.slice(0, i);
+    if (i >= text.length) clearInterval(timer);
+  }, 40);
+}
+
+let envelopeOpened = false;
+
+function openEnvelope() {
+  if (envelopeOpened) return;
+  envelopeOpened = true;
+  envelope.classList.add("open");
+  setTimeout(() => {
+    letter.classList.remove("hidden");
+    typeLetter(LETTER);
+  }, 700);
+}
+
 function overlaps(a, b) {
   return !(
     a.right < b.left ||
@@ -102,7 +197,7 @@ function getAvoidRects() {
     .map((sel) => document.querySelector(sel))
     .filter(Boolean)
     .map((el) => el.getBoundingClientRect())
-    .filter((r) => r.width > 0 && r.height > 0) // skip hidden elements
+    .filter((r) => r.width > 0 && r.height > 0)
     .map((r) => ({
       left: r.left - 8,
       right: r.right + 8,
@@ -134,7 +229,6 @@ function moveNoButton() {
       bestY = y;
       found = true;
     } else if (avoid.length) {
-      // No clear spot yet: remember the least crowded one
       const gap = Math.min(...avoid.map((r) => gapBetween(spot, r)));
       if (gap > bestGap) {
         bestGap = gap;
@@ -149,71 +243,32 @@ function moveNoButton() {
   noBtn.style.top = bestY + "px";
 }
 
-// Question and answer section
-function renderQuestion() {
-  const item = QUESTIONS[qaIndex];
-  qaProgress.textContent = `Question ${qaIndex + 1} of ${QUESTIONS.length}`;
-  qaQuestion.textContent = item.q;
-  qaOptions.innerHTML = "";
-
-  item.options.forEach((opt) => {
-    const btn = document.createElement("button");
-    btn.className = "btn";
-    btn.textContent = opt;
-    btn.addEventListener("click", () => chooseAnswer(opt));
-    qaOptions.appendChild(btn);
-  });
-}
-
-function chooseAnswer(choice) {
-  answers.push(choice);
-  qaIndex++;
-
-  if (qaIndex < QUESTIONS.length) {
-    renderQuestion();
-  } else {
-    finishQA();
-  }
-}
-
-function finishQA() {
-  qaSteps.classList.add("hidden");
-  qaResult.classList.remove("hidden");
-  qaResultText.textContent =
-    "Thank you for answering, Agnes 💖 Your picks: " + answers.join(", ");
-  burstHearts(20);
-}
-
-function startQA() {
-  quiz.classList.add("hidden");
-  reveal.classList.add("hidden");
-  qa.classList.remove("hidden");
-  qaSteps.classList.remove("hidden");
-  qaResult.classList.add("hidden");
-  qaIndex = 0;
-  answers.length = 0;
-  renderQuestion();
-}
-
-restartBtn.addEventListener("click", () => {
+function resetAll() {
   noBtn.style.position = "";
   noBtn.style.left = "";
   noBtn.style.top = "";
-  qa.classList.add("hidden");
-  quiz.classList.remove("hidden");
-});
+
+  envelopeOpened = false;
+  envelope.classList.remove("open");
+  letter.classList.add("hidden");
+  letterText.textContent = "";
+  wheelResult.textContent = "";
+  letterBtn.classList.add("hidden");
+  reveal.classList.add("hidden");
+}
+
+buildWheel();
 
 yesBtn.addEventListener("click", () => {
   burstHearts(30);
-  startQA();
+  flipTo(showWheel);
 });
 
 obviouslyBtn.addEventListener("click", () => {
   burstHearts(15);
-  startQA();
+  flipTo(showWheel);
 });
 
-// Every hover (desktop) or tap (phone) sends the "No" button somewhere new
 noBtn.addEventListener("mouseenter", () => {
   if (canHover) moveNoButton();
 });
@@ -222,6 +277,21 @@ noBtn.addEventListener("click", (e) => {
   e.preventDefault();
   moveNoButton();
   showReveal(pickLine(noLines));
+});
+
+spinBtn.addEventListener("click", spinWheel);
+
+letterBtn.addEventListener("click", () => {
+  flipTo(showLetterScreen);
+});
+
+envelope.addEventListener("click", openEnvelope);
+
+restartBtn.addEventListener("click", () => {
+  flipTo(() => {
+    resetAll();
+    showQuiz();
+  });
 });
 
 // A gentle heart every 2.5 seconds, capped so phones stay smooth
