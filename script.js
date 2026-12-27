@@ -8,6 +8,16 @@ const heartsContainer = document.getElementById("hearts");
 const MAX_HEARTS = 20;
 const canHover = window.matchMedia("(hover: hover)").matches;
 
+// Everything "No" must never cover
+const AVOID_SELECTORS = [
+  ".title",
+  ".subtitle",
+  ".quiz h2",
+  "#yes-btn",
+  "#obviously-btn",
+  "#reveal"
+];
+
 const yesLines = [
   "Correct answer. Your taste is finally acceptable 💅",
   "Good choice. I knew you had standards 🎀",
@@ -67,26 +77,35 @@ function gapBetween(a, b) {
   return Math.hypot(dx, dy);
 }
 
+// Live screen positions of everything the "No" button must avoid
+function getAvoidRects() {
+  return AVOID_SELECTORS
+    .map((sel) => document.querySelector(sel))
+    .filter(Boolean)
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0) // skip hidden elements
+    .map((r) => ({
+      left: r.left - 8,
+      right: r.right + 8,
+      top: r.top - 8,
+      bottom: r.bottom + 8
+    }));
+}
+
 function moveNoButton() {
-  const margin = 12;
+  const margin = 10;
   const w = noBtn.offsetWidth;
   const h = noBtn.offsetHeight;
   const maxX = window.innerWidth - w - margin;
   const maxY = window.innerHeight - h - margin;
-
-  // Measure the real positions of Yes and Obviously right now
-  const avoid = [yesBtn, obviouslyBtn].map((b) => {
-    const r = b.getBoundingClientRect();
-    return { left: r.left - 16, right: r.right + 16, top: r.top - 16, bottom: r.bottom + 16 };
-  });
+  const avoid = getAvoidRects();
 
   let bestX = margin;
   let bestY = margin;
   let bestGap = -Infinity;
   let found = false;
 
-  // Search widely for a fully clear spot
-  for (let attempt = 0; attempt < 200 && !found; attempt++) {
+  for (let attempt = 0; attempt < 300 && !found; attempt++) {
     const x = margin + Math.random() * Math.max(0, maxX - margin);
     const y = margin + Math.random() * Math.max(0, maxY - margin);
     const spot = { left: x, right: x + w, top: y, bottom: y + h };
@@ -95,8 +114,8 @@ function moveNoButton() {
       bestX = x;
       bestY = y;
       found = true;
-    } else {
-      // Keep the least crowded spot in case no clear one exists
+    } else if (avoid.length) {
+      // No clear spot yet: remember the least crowded one
       const gap = Math.min(...avoid.map((r) => gapBetween(spot, r)));
       if (gap > bestGap) {
         bestGap = gap;
