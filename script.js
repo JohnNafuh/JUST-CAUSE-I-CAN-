@@ -44,10 +44,13 @@ const QUESTIONS = [
   }
 ];
 
+// Playful, a little sarcastic, never mean
 const noLines = [
-  "No worries 💕",
-  "Maybe next time 🎀",
-  "That's alright 🌸"
+  "Oh, so the cute site is just a suggestion now? 🙄",
+  "Bold choice. Have you thought this through? 💅",
+  "Rejected by a button. Brutal 😌",
+  "Nice try. The site is still cute, sorry 🎀",
+  "Sure, and I'm sure you mean that 💕"
 ];
 
 let qaIndex = 0;
