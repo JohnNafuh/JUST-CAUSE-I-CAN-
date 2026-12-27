@@ -60,6 +60,13 @@ function overlaps(a, b) {
   );
 }
 
+// Gap between two boxes (0 if they touch or overlap)
+function gapBetween(a, b) {
+  const dx = Math.max(b.left - a.right, a.left - b.right, 0);
+  const dy = Math.max(b.top - a.bottom, a.top - b.bottom, 0);
+  return Math.hypot(dx, dy);
+}
+
 function moveNoButton() {
   const margin = 12;
   const w = noBtn.offsetWidth;
@@ -67,25 +74,41 @@ function moveNoButton() {
   const maxX = window.innerWidth - w - margin;
   const maxY = window.innerHeight - h - margin;
 
+  // Measure the real positions of Yes and Obviously right now
   const avoid = [yesBtn, obviouslyBtn].map((b) => {
     const r = b.getBoundingClientRect();
     return { left: r.left - 16, right: r.right + 16, top: r.top - 16, bottom: r.bottom + 16 };
   });
 
-  let x = margin;
-  let y = margin;
+  let bestX = margin;
+  let bestY = margin;
+  let bestGap = -Infinity;
+  let found = false;
 
-  // Try a few random spots and keep the first one that clears the other buttons
-  for (let attempt = 0; attempt < 30; attempt++) {
-    x = margin + Math.random() * Math.max(0, maxX - margin);
-    y = margin + Math.random() * Math.max(0, maxY - margin);
+  // Search widely for a fully clear spot
+  for (let attempt = 0; attempt < 200 && !found; attempt++) {
+    const x = margin + Math.random() * Math.max(0, maxX - margin);
+    const y = margin + Math.random() * Math.max(0, maxY - margin);
     const spot = { left: x, right: x + w, top: y, bottom: y + h };
-    if (!avoid.some((r) => overlaps(spot, r))) break;
+
+    if (!avoid.some((r) => overlaps(spot, r))) {
+      bestX = x;
+      bestY = y;
+      found = true;
+    } else {
+      // Keep the least crowded spot in case no clear one exists
+      const gap = Math.min(...avoid.map((r) => gapBetween(spot, r)));
+      if (gap > bestGap) {
+        bestGap = gap;
+        bestX = x;
+        bestY = y;
+      }
+    }
   }
 
   noBtn.style.position = "fixed";
-  noBtn.style.left = x + "px";
-  noBtn.style.top = y + "px";
+  noBtn.style.left = bestX + "px";
+  noBtn.style.top = bestY + "px";
 }
 
 yesBtn.addEventListener("click", () => {
