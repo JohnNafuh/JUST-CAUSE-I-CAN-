@@ -387,9 +387,11 @@ function showWheel() {
   spinBtn.disabled = false;
 }
 
+// Pop-ups start here, once she has reached the envelope
 function showLetterScreen() {
   wheelScreen.classList.add("hidden");
   letterScreen.classList.remove("hidden");
+  startSpam();
 }
 
 // Build the wheel: colored segments plus a label for each
@@ -559,13 +561,11 @@ buildWheel();
 
 yesBtn.addEventListener("click", () => {
   burstHearts(30);
-  startSpam();
   flipTo(showWheel);
 });
 
 obviouslyBtn.addEventListener("click", () => {
   burstHearts(15);
-  startSpam();
   flipTo(showWheel);
 });
 
