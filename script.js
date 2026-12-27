@@ -46,11 +46,10 @@ const QUESTIONS = [
 
 // Playful, a little sarcastic, never mean
 const noLines = [
-  "Oh, so the cute site is just a suggestion now? 🙄",
-  "Bold choice. Have you thought this through? 💅",
-  "Rejected by a button. Brutal 😌",
   "Nice try. The site is still cute, sorry 🎀",
-  "Sure, and I'm sure you mean that 💕"
+  "Bold choice🤣",
+  "Rejected by a button. Brutal 😌",
+  "Dey play, it is cute😏",
 ];
 
 let qaIndex = 0;
