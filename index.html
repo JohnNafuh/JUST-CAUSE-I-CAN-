@@ -1,360 +1,75 @@
-:root {
-  --pink: #ff2e93;
-  --blush: #ffd6e8;
-  --lavender: #e9d5ff;
-  --cream: #fff8fb;
-  --text: #5a1a3d;
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agnes, You've Been Upgraded</title>
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&display=swap" rel="stylesheet">
 
-body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  padding: 20px;
-  font-family: "Dancing Script", cursive;
-  color: var(--text);
-  background: linear-gradient(135deg, var(--blush), var(--lavender));
-  overflow-x: hidden;
-  perspective: 1000px;
-}
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-.card {
-  position: relative;
-  z-index: 1;
-  margin: auto;
-  width: 100%;
-  max-width: 520px;
-  padding: 40px 30px;
-  text-align: center;
-  background: var(--cream);
-  border-radius: 24px;
-  box-shadow: 0 12px 30px rgba(255, 46, 147, 0.25);
-}
+  <main class="card" id="card">
 
-/* Phones: full screen, content centered, pink background visible */
-@media (max-width: 600px) {
-  body {
-    padding: 0;
-    background: linear-gradient(135deg, var(--blush), var(--lavender));
-  }
+    <!-- Screen 1: the start -->
+    <section id="quiz" class="screen">
+      <section class="hero">
+        <h1 class="title">Hey <span class="cap-a">A</span>gnes 💖</h1>
+        <p class="subtitle">Does this site look cute enough?</p>
+      </section>
 
-  .card {
-    max-width: none;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-    margin: 0;
-    padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
+      <section class="quiz">
+        <h2>(try clicking NO)</h2>
+        <div class="buttons">
+          <button id="yes-btn" class="btn">Yes</button>
+          <button id="obviously-btn" class="btn">Obviously</button>
+          <button id="no-btn" class="btn btn-no">No</button>
+        </div>
+      </section>
 
-  .screen {
-    width: 100%;
-  }
+      <section id="reveal" class="reveal hidden">
+        <p id="teasing-line"></p>
+      </section>
+    </section>
 
-  .title {
-    font-size: 2.2rem;
-  }
+    <!-- Screen 2: the wheel -->
+    <section id="wheel-screen" class="screen hidden">
+      <h2 class="screen-title">Spin for your prize 🎡</h2>
 
-  .subtitle {
-    font-size: 1.3rem;
-  }
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <div id="wheel" class="wheel"></div>
+      </div>
 
-  .quiz h2 {
-    font-size: 1.25rem;
-  }
+      <button id="spin-btn" class="btn">Spin</button>
+      <p id="wheel-result" class="wheel-result"></p>
+      <button id="letter-btn" class="btn hidden">Open your letter 💌</button>
+    </section>
 
-  .reveal p {
-    font-size: 1.25rem;
-  }
+    <!-- Screen 3: the envelope, with the letter inside it -->
+    <section id="letter-screen" class="screen hidden">
+      <h2 class="screen-title">A little note for you</h2>
 
-  .buttons {
-    gap: 10px;
-    min-height: 52px;
-  }
+      <div id="envelope" class="envelope">
+        <div class="flap"></div>
+        <span class="envelope-hint">Tap to open</span>
 
-  .btn {
-    width: auto;
-    font-size: 1.1rem;
-    padding: 8px 18px;
-  }
+        <div id="letter" class="letter hidden">
+          <p id="letter-text"></p>
+        </div>
+      </div>
 
-  .btn-no {
-    position: relative;
-    max-width: 110px;
-  }
+      <button id="restart-btn" class="btn">Start over</button>
+    </section>
 
-  .wheel {
-    width: 220px;
-    height: 220px;
-  }
+  </main>
 
-  .wheel-label {
-    font-size: 0.85rem;
-  }
-}
+  <div id="hearts" aria-hidden="true"></div>
 
-/* Card flip between screens */
-.card.flip-out {
-  animation: flip-out 0.45s ease forwards;
-}
-
-.card.flip-in {
-  animation: flip-in 0.45s ease;
-}
-
-@keyframes flip-out {
-  from { transform: rotateY(0deg); opacity: 1; }
-  to { transform: rotateY(90deg); opacity: 0; }
-}
-
-@keyframes flip-in {
-  from { transform: rotateY(-90deg); opacity: 0; }
-  to { transform: rotateY(0deg); opacity: 1; }
-}
-
-.title {
-  font-family: "Pacifico", cursive;
-  font-size: 3rem;
-  color: var(--pink);
-  margin-bottom: 12px;
-}
-
-/* The capital A in the title, shown in a script font with a clear A */
-.title .cap-a {
-  font-family: "Dancing Script", cursive;
-  font-weight: 700;
-  font-size: 1.2em;
-}
-
-.subtitle {
-  font-size: 1.6rem;
-  margin-bottom: 30px;
-}
-
-.quiz h2 {
-  font-size: 1.5rem;
-  margin-bottom: 18px;
-}
-
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-}
-
-.btn {
-  font-family: "Dancing Script", cursive;
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1.2;
-  padding: 10px 26px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ff4fa3, var(--pink));
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 6px 14px rgba(255, 46, 147, 0.35);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.btn:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 10px 20px rgba(255, 46, 147, 0.4);
-}
-
-.btn:active {
-  transform: scale(0.96);
-  box-shadow: 0 3px 8px rgba(255, 46, 147, 0.3);
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.btn-no {
-  background: linear-gradient(135deg, #b9bec8, #9ca3af);
-  box-shadow: 0 6px 14px rgba(107, 114, 128, 0.3);
-  white-space: nowrap;
-}
-
-.reveal {
-  margin-top: 28px;
-  padding: 20px;
-  border-radius: 20px;
-  background: var(--lavender);
-  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.6);
-}
-
-.reveal p {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.screen-title {
-  font-size: 1.8rem;
-  margin-bottom: 18px;
-}
-
-/* Wheel */
-.wheel-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 22px;
-}
-
-.pointer {
-  width: 0;
-  height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-top: 24px solid var(--pink);
-  position: relative;
-  z-index: 2;
-  margin-bottom: -6px;
-}
-
-.wheel {
-  position: relative;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  border: 6px solid #fff;
-  box-shadow: 0 8px 20px rgba(255, 46, 147, 0.3);
-  transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
-}
-
-.wheel-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  white-space: nowrap;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #fff;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-
-.wheel-result {
-  font-size: 1.5rem;
-  font-weight: 700;
-  min-height: 2em;
-  margin: 16px 0 10px;
-}
-
-/* Envelope: grows to fit the letter once it opens */
-.envelope {
-  position: relative;
-  width: min(90vw, 420px);
-  min-height: 180px;
-  margin: 10px auto 20px;
-  padding-bottom: 16px;
-  background: #fff;
-  border: 3px solid var(--pink);
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(255, 46, 147, 0.25);
-  cursor: pointer;
-}
-
-.envelope.open {
-  cursor: default;
-}
-
-.flap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 90px;
-  background: var(--lavender);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center;
-  transition: transform 0.6s ease;
-  z-index: 1;
-}
-
-.envelope.open .flap {
-  transform: rotateX(180deg);
-}
-
-.envelope-hint {
-  position: absolute;
-  bottom: 14px;
-  left: 0;
-  right: 0;
-  font-size: 1.2rem;
-  color: var(--pink);
-}
-
-.envelope.open .envelope-hint {
-  display: none;
-}
-
-/* The letter slides out inside the envelope, below the flap */
-.letter {
-  position: relative;
-  z-index: 2;
-  margin: 100px 14px 0;
-  padding: 18px 16px;
-  border-radius: 12px;
-  background: var(--cream);
-  border: 1px solid var(--blush);
-  box-shadow: 0 4px 10px rgba(255, 46, 147, 0.15);
-}
-
-.letter p {
-  font-size: 1.3rem;
-  line-height: 1.5;
-  white-space: pre-line;
-  min-height: 4em;
-}
-
-.hidden {
-  display: none;
-}
-
-#hearts {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.heart {
-  position: absolute;
-  bottom: -40px;
-  font-size: 1.5rem;
-  opacity: 0.9;
-  animation: float-up 6s linear forwards;
-}
-
-@keyframes float-up {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(-110vh) rotate(25deg);
-    opacity: 0;
-  }
-}
+  <script src="script.js"></script>
+</body>
+</html>
