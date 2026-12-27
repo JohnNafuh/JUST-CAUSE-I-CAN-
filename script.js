@@ -20,7 +20,6 @@ const letterText = document.getElementById("letter-text");
 const restartBtn = document.getElementById("restart-btn");
 
 const MAX_HEARTS = 20;
-const MAX_SPAM = 6;
 const canHover = window.matchMedia("(hover: hover)").matches;
 
 // Things the "No" button must never cover
@@ -42,7 +41,7 @@ const PRIZES = [
   { label: "Spin again 🔁", color: "#fb7185", key: "spin" }
 ];
 
-// Lists used by the envelope (by prize) and by the spam pop-ups (all three)
+// Lists used by the envelope, one per prize
 const LETTERS = {
   compliment: [
     "You really do have your moments, don't you?",
@@ -261,7 +260,6 @@ const noLines = [
 const SEG_ANGLE = 360 / PRIZES.length;
 let currentRot = 0;
 let currentPrize = null;
-let spamTimer = null;
 
 // Shuffled decks: each list is shuffled, then drawn one by one with no
 // repeats until it runs out, and then it is reshuffled
@@ -307,59 +305,6 @@ function burstHearts(count) {
   }
 }
 
-// Every line from all three lists, for the spam pop-ups
-function allLines() {
-  return Object.values(LETTERS).flat().filter((line) => line && !line.startsWith("PASTE"));
-}
-
-function spamOnce() {
-  const lines = allLines();
-  if (!lines.length) return;
-  if (document.querySelectorAll(".spam").length >= MAX_SPAM) return;
-
-  const note = document.createElement("div");
-  note.className = "spam";
-  note.textContent = drawFrom("spam", lines);
-  note.style.cssText = [
-    "position: fixed",
-    "z-index: 2",
-    "pointer-events: none",
-    "max-width: 70vw",
-    "padding: 10px 16px",
-    "border-radius: 16px",
-    "background: #fff8fb",
-    "color: #5a1a3d",
-    "font-family: 'Dancing Script', cursive",
-    "font-size: 1.2rem",
-    "font-weight: 700",
-    "box-shadow: 0 6px 16px rgba(255, 46, 147, 0.3)",
-    "opacity: 0",
-    "transition: opacity 0.6s ease",
-    `left: ${Math.random() * 60 + 5}vw`,
-    `top: ${Math.random() * 80 + 5}vh`
-  ].join(";");
-
-  document.body.appendChild(note);
-  requestAnimationFrame(() => (note.style.opacity = "1"));
-
-  setTimeout(() => {
-    note.style.opacity = "0";
-    setTimeout(() => note.remove(), 600);
-  }, 3500);
-}
-
-function startSpam() {
-  if (spamTimer) return;
-  spamOnce();
-  spamTimer = setInterval(spamOnce, 2000);
-}
-
-function stopSpam() {
-  clearInterval(spamTimer);
-  spamTimer = null;
-  document.querySelectorAll(".spam").forEach((el) => el.remove());
-}
-
 // Card flips out, swaps screens, then flips back in
 function flipTo(showScreen) {
   card.classList.add("flip-out");
@@ -387,11 +332,9 @@ function showWheel() {
   spinBtn.disabled = false;
 }
 
-// Pop-ups start here, once she has reached the envelope
 function showLetterScreen() {
   wheelScreen.classList.add("hidden");
   letterScreen.classList.remove("hidden");
-  startSpam();
 }
 
 // Build the wheel: colored segments plus a label for each
@@ -542,7 +485,6 @@ function moveNoButton() {
 }
 
 function resetAll() {
-  stopSpam();
   noBtn.style.position = "";
   noBtn.style.left = "";
   noBtn.style.top = "";
