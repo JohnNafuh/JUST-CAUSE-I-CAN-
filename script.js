@@ -7,7 +7,6 @@ const heartsContainer = document.getElementById("hearts");
 
 const MAX_HEARTS = 20;
 const canHover = window.matchMedia("(hover: hover)").matches;
-let noEscapes = 0;
 
 const yesLines = [
   "Correct answer. Your taste is finally acceptable 💅",
@@ -25,12 +24,6 @@ const noLines = [
   "Nice try 😌",
   "Wrong button, try again 💕",
   "The site disagrees with you, sorry 🎀"
-];
-
-const noAcceptLines = [
-  "Fine, the site stays cute anyway 💖",
-  "You can't escape the cuteness 🎀",
-  "Okay Agnes, you win this round 👑"
 ];
 
 function pickLine(pool) {
@@ -105,25 +98,15 @@ obviouslyBtn.addEventListener("click", () => {
   burstHearts(15);
 });
 
-// Only dodge on hover for mouse users, so a phone tap doesn't count as an escape
+// Every hover (desktop) or tap (phone) sends the "No" button somewhere new
 noBtn.addEventListener("mouseenter", () => {
-  if (canHover && noEscapes === 0) {
-    noEscapes++;
-    moveNoButton();
-  }
+  if (canHover) moveNoButton();
 });
 
 noBtn.addEventListener("click", (e) => {
   e.preventDefault();
-  if (noEscapes === 0) {
-    // First tap: the button jumps away and she gets a teasing line
-    noEscapes++;
-    moveNoButton();
-    showReveal(pickLine(noLines));
-  } else {
-    // Second tap: it stays put and she can pick it
-    showReveal(pickLine(noAcceptLines));
-  }
+  moveNoButton();
+  showReveal(pickLine(noLines));
 });
 
 // A gentle heart every 2.5 seconds, capped so phones stay smooth
