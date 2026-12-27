@@ -34,11 +34,9 @@ const AVOID_SELECTORS = [
 
 // Wheel prizes (clockwise from the top)
 const PRIZES = [
-  { label: "A compliment 💬", color: "#ff4fa3" },
-  { label: "Coffee on me ☕", color: "#ff2e93" },
-  { label: "A dance 💃", color: "#c084fc" },
-  { label: "Pick the movie 🍿", color: "#f472b6" },
-  { label: "A hug 🤗", color: "#a78bfa" },
+  { label: "A compliment💅", color: "#ff4fa3" },
+  { label: "Movie recommendation 🎬", color: "#ff2e93" },
+  { label: "Song recommendation 🎵", color: "#c084fc" },
   { label: "Spin again 🔁", color: "#fb7185" }
 ];
 
